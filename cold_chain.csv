@@ -1,0 +1,46 @@
+﻿Container_ID,Product,Destination,Mode,Carrier,Current_Stage,Temp_Breaches,Max_Temp_C,Set_Temp_C,Delay_Days,Cargo_Value_INR,Risk_Level
+CT-5014,Onion,Oman,Sea,Mahindra Logistics,Port,2,6.4,2,5,18000,High
+CT-5016,Banana,Germany,Sea,CMA CGM,Pre-cooling,1,16.4,13,6,6000,High
+CT-5017,Grapes,Bangladesh,Sea,Maersk,Pack-house,2,3.6,0,5,15000,High
+CT-5026,Banana,UK,Sea,Allcargo,Vessel/Flight,3,20.5,13,5,10000,High
+CT-5028,Banana,Oman,Sea,CMA CGM,Pack-house,4,16.6,13,3,18000,High
+CT-5042,Banana,Russia,Sea,Allcargo,Port,3,16.4,13,0,13000,High
+CT-5047,Mango,UK,Sea,Allcargo,Pack-house,3,18.6,12,4,13000,High
+CT-5059,Grapes,Saudi Arabia,Sea,Allcargo,Farm gate,3,6,0,0,5000,High
+CT-5062,Banana,UAE,Air,Allcargo,Vessel/Flight,3,16.7,13,0,25000,High
+CT-5070,Mango,UK,Sea,Blue Dart,Pack-house,3,16,12,0,19000,High
+CT-5071,Banana,Netherlands,Sea,Allcargo,Vessel/Flight,2,18.9,13,5,14000,High
+CT-5074,Mango,Saudi Arabia,Sea,CMA CGM,Pack-house,1,15,12,7,17000,High
+CT-5084,Pomegranate,Bangladesh,Air,Mahindra Logistics,Port,0,9,6,5,19000,High
+CT-5086,Banana,Netherlands,Sea,Allcargo,Farm gate,0,16,13,5,20000,High
+CT-5088,Onion,Germany,Air,Maersk,Port,0,5,2,5,16000,High
+CT-5094,Banana,Germany,Sea,Maersk,Reefer truck,3,22.1,13,0,7000,High
+CT-5095,Pomegranate,Saudi Arabia,Sea,Allcargo,Pre-cooling,3,9.3,6,2,13000,High
+CT-5096,Banana,Russia,Sea,Blue Dart,Pack-house,3,16.1,13,3,23000,High
+CT-5098,Onion,UAE,Sea,CMA CGM,Reefer truck,3,12.9,2,0,23000,High
+CT-5099,Pomegranate,Netherlands,Sea,Maersk,Pre-cooling,3,9.8,6,0,7000,High
+CT-5103,Banana,Bangladesh,Sea,Allcargo,Reefer truck,3,21.6,13,2,19000,High
+CT-5105,Mango,UAE,Sea,Allcargo,Pack-house,3,15.2,12,0,21000,High
+CT-5107,Banana,UAE,Sea,Blue Dart,Pre-cooling,2,16.5,13,5,8000,High
+CT-5110,Onion,UK,Sea,CMA CGM,Farm gate,3,8.3,2,3,7000,High
+CT-5114,Mango,Oman,Sea,Mahindra Logistics,Pack-house,5,15.8,12,0,23000,High
+CT-5115,Mango,Russia,Sea,Blue Dart,Pre-cooling,2,16.5,12,5,6000,High
+CT-5119,Pomegranate,Russia,Sea,Maersk,Reefer truck,1,17.4,6,5,29000,High
+CT-5120,Grapes,Saudi Arabia,Air,Mahindra Logistics,Pre-cooling,1,3.7,0,5,8000,High
+CT-5138,Grapes,Germany,Air,Allcargo,Reefer truck,0,3,0,6,22000,High
+CT-5139,Pomegranate,Oman,Sea,Mahindra Logistics,Farm gate,4,15,6,2,9000,High
+CT-5140,Mango,Russia,Sea,Blue Dart,Port,3,16.4,12,3,12000,High
+CT-5143,Onion,Germany,Sea,Maersk,Vessel/Flight,3,6.6,2,4,29000,High
+CT-5157,Onion,Bangladesh,Sea,CMA CGM,Vessel/Flight,3,6.8,2,6,27000,High
+CT-5166,Grapes,Bangladesh,Sea,Blue Dart,Vessel/Flight,3,3.3,0,0,27000,High
+CT-5172,Pomegranate,UK,Sea,Mahindra Logistics,Pack-house,3,10.5,6,2,25000,High
+CT-5174,Grapes,Netherlands,Sea,CMA CGM,Port,4,4.9,0,2,22000,High
+CT-5176,Banana,UAE,Sea,Blue Dart,Pre-cooling,1,19.4,13,6,13000,High
+CT-5179,Banana,Germany,Air,CMA CGM,Farm gate,0,16,13,5,29000,High
+CT-5181,Grapes,UK,Sea,Mahindra Logistics,Pre-cooling,3,3.7,0,0,11000,High
+CT-5189,Pomegranate,Saudi Arabia,Sea,Blue Dart,Farm gate,1,10,6,5,12000,High
+CT-5215,Onion,Russia,Sea,CMA CGM,Reefer truck,0,5,2,5,8000,High
+CT-5218,Pomegranate,Saudi Arabia,Sea,CMA CGM,Reefer truck,3,10.1,6,0,13000,High
+CT-5229,Grapes,Netherlands,Sea,Mahindra Logistics,Pack-house,2,6.1,0,5,23000,High
+CT-5240,Grapes,Netherlands,Sea,Mahindra Logistics,Pack-house,3,6.3,0,0,16000,High
+CT-5252,Pomegranate,UAE,Sea,Maersk,Pre-cooling,1,9,6,6,13000,High
