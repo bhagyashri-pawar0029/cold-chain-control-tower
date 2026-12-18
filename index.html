@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cold Chain Control Tower</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f1f4f2;--card:#fff;--ink:#12261d;--mut:#5d6f66;--line:#d9e1dc;--green:#1d6b4a;--mango:#e08a00;--red:#c0392b;--sky:#2f7fb5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1a15;--card:#15251d;--ink:#e8f1ec;--mut:#98ada3;--line:#27402f;--green:#4fc08d;--mango:#f2a93b;--red:#ee7b6c;--sky:#6bb4e6}}
+:root[data-theme=dark]{--bg:#0e1a15;--card:#15251d;--ink:#e8f1ec;--mut:#98ada3;--line:#27402f;--green:#4fc08d;--mango:#f2a93b;--red:#ee7b6c;--sky:#6bb4e6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 Manrope,system-ui,Arial,sans-serif}
+.wrap{max-width:1400px;margin:0 auto;padding:18px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px}
+.sub{color:var(--mut);margin-top:2px}
+.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:12px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--green);animation:p 1.8s infinite}
+.pulse.off{background:var(--red);animation:none}
+@keyframes p{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+button,select{font:500 13px Manrope,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.alert{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--red) 12%,var(--card));border:1px solid var(--red);border-radius:10px;padding:11px 14px;margin-bottom:12px;font-weight:700}
+.alert .dot{width:10px;height:10px;border-radius:50%;background:var(--red);animation:p 1.4s infinite}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+.filters label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi.hi{background:var(--red);border-color:var(--red);color:#fff}.kpi.hi .l,.kpi.hi .s{color:#fde3df}
+.l{color:var(--mut);font-size:12px}.v{font-size:24px;font-weight:800;margin:2px 0}.s{color:var(--mut);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.w2{grid-column:span 2}.w3{grid-column:1/-1}
+h2{margin:0 0 2px;font-size:15px;font-weight:700}
+.hint{color:var(--mut);font-size:12px;margin-bottom:8px}
+.ch{position:relative;height:250px}
+.tw{overflow:auto;max-height:380px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:12px;position:sticky;top:0;background:var(--card)}
+.tag{padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.tag.High{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
+.tag.Medium{background:color-mix(in srgb,var(--mango) 20%,transparent);color:var(--mango)}
+.tag.Low{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+footer{color:var(--mut);font-size:12px;margin-top:14px}
+#err{display:none;background:color-mix(in srgb,var(--red) 12%,var(--card));border:1px solid var(--red);border-radius:10px;padding:12px;margin-bottom:12px}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr 1fr}.w2{grid-column:span 2}}
+@media(max-width:650px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.w2{grid-column:span 1}h1{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Cold Chain Control Tower</h1><div class="sub" id="sub">Reading data&hellip;</div></div>
+  <div class="status">
+    <span class="pulse" id="pulse"></span><span id="stat">Loading data&hellip;</span>
+    <button id="refresh" type="button">Refresh now</button>
+    <button id="upbtn" type="button">Load CSV</button><input id="file" type="file" accept=".csv" hidden>
+    <button id="theme" type="button">Light / Dark</button>
+  </div>
+</header>
+<div id="err"></div>
+<div class="alert" id="alert" role="status"><span class="dot"></span><span id="alertTxt">-</span></div>
+<div class="filters">
+  <div><label for="fP">Product</label><select id="fP"></select></div>
+  <div><label for="fD">Destination</label><select id="fD"></select></div>
+  <div><label for="fM">Mode</label><select id="fM"></select></div>
+  <div><label for="fC">Carrier</label><select id="fC"></select></div>
+  <button id="reset" type="button">Reset filters</button>
+</div>
+<section class="kpis" aria-label="Key figures">
+  <div class="kpi hi"><div class="l">High-risk containers</div><div class="v" id="k1">-</div><div class="s" id="s1"></div></div>
+  <div class="kpi"><div class="l">Cargo at stake</div><div class="v" id="k2">-</div><div class="s">value of high-risk cargo</div></div>
+  <div class="kpi"><div class="l">On-time delivery</div><div class="v" id="k3">-</div><div class="s" id="s3"></div></div>
+  <div class="kpi"><div class="l">Temperature breaches</div><div class="v" id="k4">-</div><div class="s">containers with a breach</div></div>
+  <div class="kpi"><div class="l">Average delay</div><div class="v" id="k5">-</div><div class="s">days per container</div></div>
+  <div class="kpi"><div class="l">Time out of range</div><div class="v" id="k6">-</div><div class="s">hours per container</div></div>
+</section>
+<section class="grid">
+  <div class="card"><h2>Risk level</h2><div class="hint">Share of containers</div><div class="ch"><canvas id="c1"></canvas></div></div>
+  <div class="card w2"><h2>Where the containers are</h2><div class="hint">Journey stage, split by risk level</div><div class="ch"><canvas id="c2"></canvas></div></div>
+  <div class="card"><h2>Late deliveries by carrier</h2><div class="hint">% of containers that arrived late</div><div class="ch"><canvas id="c3"></canvas></div></div>
+  <div class="card"><h2>Temperature gap by product</h2><div class="hint">Average &deg;C above the set temperature</div><div class="ch"><canvas id="c4"></canvas></div></div>
+  <div class="card"><h2>Carrier scorecard</h2><div class="hint">Lowest on-time first</div>
+    <div class="tw"><table><thead><tr><th>Carrier</th><th>Boxes</th><th>On-time</th><th>Avg delay</th><th>High risk</th></tr></thead><tbody id="tc"></tbody></table></div></div>
+  <div class="card w3"><h2>Watchlist: high-risk containers</h2><div class="hint">Biggest cargo value first</div>
+    <div class="tw"><table><thead><tr><th>Container</th><th>Product</th><th>To</th><th>Mode</th><th>Carrier</th><th>Stage</th><th>Breaches</th><th>Max / set &deg;C</th><th>Delay (d)</th><th>Cargo value</th><th>Risk</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+</section>
+<footer>Data file: data/cold_chain.csv. Risk level comes from the data (High = 3 or more temperature breaches, or a delay over 4 days). The page re-reads the file every 60 seconds.</footer>
+</div>
+<script>
+const CSV='data/cold_chain.csv',EVERY=60000;
+const NUM=['Set_Temp_C','Max_Temp_C','Temp_Breaches','Hours_Out_Of_Range','Humidity_Pct','Delay_Days','Cargo_Value_INR'];
+const STAGES=['Farm gate','Pack-house','Pre-cooling','Reefer truck','Port','Vessel/Flight'];
+const $=id=>document.getElementById(id);
+let rows=[],ch={},timer;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const sum=(a,f)=>a.reduce((s,r)=>s+f(r),0),avg=(a,f)=>a.length?sum(a,f)/a.length:0;
+const inr=v=>{const a=Math.abs(v);return a>=1e7?'\u20B9'+(a/1e7).toFixed(2)+' Cr':a>=1e5?'\u20B9'+(a/1e5).toFixed(2)+' L':'\u20B9'+Math.round(a).toLocaleString('en-IN')};
+const pc=(v,d=1)=>isFinite(v)?(v*100).toFixed(d)+'%':'-';
+function parseCSV(t){
+  const out=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}
+    else if(c==='"')q=true;else if(c===','){r.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;r.push(f);f='';if(r.length>1||r[0]!=='')out.push(r);r=[]}
+    else f+=c}
+  if(f!==''||r.length){r.push(f);out.push(r)}
+  const h=out.shift().map(s=>s.trim().replace(/^(sum|average|count|min|max|first|last) of /i,''));
+  return out.map(a=>{const o={};h.forEach((k,i)=>o[k]=(a[i]||'').trim());
+    NUM.forEach(k=>o[k]=parseFloat(String(o[k]).replace(/,/g,''))||0);
+    o.ok=!!o.Container_ID;o.late=o.Delay_Days>0;o.breach=o.Temp_Breaches>0;o.gap=o.Max_Temp_C-o.Set_Temp_C;
+    o.risk=['High','Medium','Low'].includes(o.Risk_Level)?o.Risk_Level:'Low';return o}).filter(o=>o.ok)
+}
+function group(a,key,fn){const m={};a.forEach(r=>{(m[r[key]]=m[r[key]]||[]).push(r)});return Object.entries(m).map(([k,v])=>[k,fn(v)])}
+function kpis(a){const hi=a.filter(r=>r.risk==='High'),n=a.length;
+  return{n,hi:hi.length,hv:sum(hi,r=>r.Cargo_Value_INR),ot:n?a.filter(r=>!r.late).length/n:NaN,br:n?a.filter(r=>r.breach).length/n:NaN,dl:avg(a,r=>r.Delay_Days),hrs:avg(a,r=>r.Hours_Out_Of_Range)}}
+function setStatus(ok,m){$('pulse').className='pulse'+(ok?'':' off');$('stat').textContent=m}
+function showErr(m){const e=$('err');e.style.display=m?'block':'none';e.innerHTML=m||''}
+async function load(){
+  try{const r=await fetch(CSV+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);
+    ingest(await r.text());setStatus(true,'Live \u00B7 updated '+new Date().toLocaleTimeString('en-IN'))}
+  catch(e){setStatus(false,'Offline');if(!rows.length)showErr('<b>Could not load data/cold_chain.csv.</b> Check that the file is inside a <code>data</code> folder in your repo, or press <b>Load CSV</b> and choose the file from your computer.')}
+}
+function ingest(t){
+  rows=parseCSV(t);showErr('');
+  const need=['Container_ID','Product','Destination','Mode','Carrier','Current_Stage','Set_Temp_C','Max_Temp_C','Temp_Breaches','Delay_Days','Risk_Level','Cargo_Value_INR'];
+  const have=rows.length?Object.keys(rows[0]):[],miss=need.filter(k=>!have.includes(k));
+  if(miss.length)showErr('<b>These columns were not found in the CSV:</b> '+miss.join(', ')+'.');
+  const c=k=>new Set(rows.map(r=>r[k])).size;
+  $('sub').textContent=rows.length.toLocaleString('en-IN')+' containers \u00B7 '+c('Destination')+' destinations \u00B7 '+c('Carrier')+' carriers \u00B7 built by Bhagyashri Satish Pawar';
+  [['fP','Product'],['fD','Destination'],['fM','Mode'],['fC','Carrier']].forEach(([id,k])=>{const s=$(id),cur=s.value||'All',v=[...new Set(rows.map(r=>r[k]))].sort();
+    s.innerHTML='<option>All</option>'+v.map(x=>`<option>${x}</option>`).join('');s.value=v.includes(cur)?cur:'All'});
+  render()}
+function filtered(){const f={Product:$('fP').value,Destination:$('fD').value,Mode:$('fM').value,Carrier:$('fC').value};
+  return rows.filter(r=>Object.entries(f).every(([k,v])=>v==='All'||r[k]===v))}
+function render(){
+  const f=filtered(),k=kpis(f);
+  $('k1').textContent=k.hi;$('s1').textContent=pc(k.n?k.hi/k.n:NaN)+' of '+k.n+' containers';
+  $('k2').textContent=inr(k.hv);$('k3').textContent=pc(k.ot);$('s3').textContent=(k.n-Math.round(k.ot*k.n))+' arrived late';
+  $('k4').textContent=pc(k.br);$('k5').textContent=isFinite(k.dl)?k.dl.toFixed(2):'-';$('k6').textContent=isFinite(k.hrs)?k.hrs.toFixed(1):'-';
+  $('alertTxt').textContent=k.hi+' of '+k.n+' containers are high risk, with '+inr(k.hv)+' of cargo at stake.';
+  draw(f);
+  const car=group(f,'Carrier',a=>{const x=kpis(a);return{n:x.n,ot:x.ot,dl:x.dl,hi:x.hi}}).sort((a,b)=>a[1].ot-b[1].ot);
+  $('tc').innerHTML=car.map(([c,x])=>`<tr><td>${c}</td><td>${x.n}</td><td>${pc(x.ot)}</td><td>${x.dl.toFixed(1)} d</td><td>${x.hi}</td></tr>`).join('')||'<tr><td colspan="5">No data.</td></tr>';
+  const wl=f.filter(r=>r.risk==='High').sort((a,b)=>b.Cargo_Value_INR-a.Cargo_Value_INR).slice(0,15);
+  $('tb').innerHTML=wl.map(r=>`<tr><td>${r.Container_ID}</td><td>${r.Product}</td><td>${r.Destination}</td><td>${r.Mode}</td><td>${r.Carrier}</td><td>${r.Current_Stage}</td><td>${r.Temp_Breaches}</td><td>${r.Max_Temp_C} / ${r.Set_Temp_C}</td><td>${r.Delay_Days}</td><td>${inr(r.Cargo_Value_INR)}</td><td><span class="tag High">High</span></td></tr>`).join('')||'<tr><td colspan="11">No high-risk containers for this selection.</td></tr>'}
+function make(id,cfg){if(ch[id])ch[id].destroy();ch[id]=new Chart($(id),cfg)}
+function draw(f){
+  const R=css('--red'),M=css('--mango'),G=css('--green'),S=css('--sky'),line=css('--line');
+  Chart.defaults.font.family='Manrope,system-ui,sans-serif';Chart.defaults.color=css('--mut');
+  const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+  const rk=['High','Medium','Low'],col={High:R,Medium:M,Low:G};
+  make('c1',{type:'doughnut',data:{labels:rk,datasets:[{data:rk.map(x=>f.filter(r=>r.risk===x).length),backgroundColor:rk.map(x=>col[x]),borderColor:css('--card'),borderWidth:3}]},
+    options:{...base,cutout:'62%',plugins:{legend:{position:'bottom'}}}});
+  const st=[...STAGES,...[...new Set(f.map(r=>r.Current_Stage))].filter(x=>!STAGES.includes(x))].filter(x=>f.some(r=>r.Current_Stage===x));
+  make('c2',{type:'bar',data:{labels:st,datasets:rk.map(x=>({label:x,backgroundColor:col[x],borderRadius:3,data:st.map(s=>f.filter(r=>r.Current_Stage===s&&r.risk===x).length)}))},
+    options:{...base,plugins:{legend:{display:true,labels:{boxWidth:12}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:line},ticks:{precision:0}}}}});
+  const car=group(f,'Carrier',a=>a.filter(r=>r.late).length/a.length*100).sort((a,b)=>b[1]-a[1]);
+  make('c3',{type:'bar',data:{labels:car.map(x=>x[0]),datasets:[{data:car.map(x=>+x[1].toFixed(1)),backgroundColor:M,borderRadius:4}]},
+    options:{...base,indexAxis:'y',scales:{x:{grid:{color:line},ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}}});
+  const pg=group(f,'Product',a=>avg(a,r=>r.gap)).sort((a,b)=>b[1]-a[1]);
+  make('c4',{type:'bar',data:{labels:pg.map(x=>x[0]),datasets:[{data:pg.map(x=>+x[1].toFixed(2)),backgroundColor:S,borderRadius:4}]},
+    options:{...base,scales:{x:{grid:{display:false}},y:{grid:{color:line},ticks:{callback:v=>v+'\u00B0'}}}}});
+}
+['fP','fD','fM','fC'].forEach(id=>$(id).addEventListener('change',render));
+$('reset').onclick=()=>{['fP','fD','fM','fC'].forEach(id=>$(id).value='All');render()};
+$('refresh').onclick=load;$('upbtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{clearInterval(timer);ingest(rd.result);setStatus(true,'Showing file: '+f.name)};rd.readAsText(f)};
+$('theme').onclick=()=>{const d=document.documentElement,dark=css('--bg')==='#0e1a15';d.setAttribute('data-theme',dark?'light':'dark');if(rows.length)render()};
+load();timer=setInterval(load,EVERY);
+</script>
+</body>
+</html>
