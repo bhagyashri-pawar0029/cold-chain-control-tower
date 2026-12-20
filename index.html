@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,9 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-:root{--bg:#f1f4f2;--card:#fff;--ink:#12261d;--mut:#5d6f66;--line:#d9e1dc;--green:#1d6b4a;--mango:#e08a00;--red:#c0392b;--sky:#2f7fb5}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1a15;--card:#15251d;--ink:#e8f1ec;--mut:#98ada3;--line:#27402f;--green:#4fc08d;--mango:#f2a93b;--red:#ee7b6c;--sky:#6bb4e6}}
-:root[data-theme=dark]{--bg:#0e1a15;--card:#15251d;--ink:#e8f1ec;--mut:#98ada3;--line:#27402f;--green:#4fc08d;--mango:#f2a93b;--red:#ee7b6c;--sky:#6bb4e6}
+:root{--bg:#f3f4fb;--card:#ffffff;--ink:#14162e;--mut:#5b5f85;--line:#dcdff0;--green:#4f46e5;--mango:#d97706;--red:#e11d48;--sky:#0891b2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0c1c;--card:#12142a;--ink:#eceefb;--mut:#9fa3c7;--line:#26294a;--green:#818cf8;--mango:#fbbf24;--red:#fb7185;--sky:#22d3ee}}
+:root[data-theme=dark]{--bg:#0b0c1c;--card:#12142a;--ink:#eceefb;--mut:#9fa3c7;--line:#26294a;--green:#818cf8;--mango:#fbbf24;--red:#fb7185;--sky:#22d3ee}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 Manrope,system-ui,Arial,sans-serif}
 .wrap{max-width:1400px;margin:0 auto;padding:18px}
@@ -50,6 +50,23 @@ footer{color:var(--mut);font-size:12px;margin-top:14px}
 #err{display:none;background:color-mix(in srgb,var(--red) 12%,var(--card));border:1px solid var(--red);border-radius:10px;padding:12px;margin-bottom:12px}
 @media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr 1fr}.w2{grid-column:span 2}}
 @media(max-width:650px){.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.w2{grid-column:span 1}h1{font-size:21px}}
+
+/* ===== portfolio theme + animations ===== */
+body{background:radial-gradient(700px 420px at 90% -8%,rgba(129,140,248,.16),transparent 60%),radial-gradient(560px 420px at -6% 35%,rgba(34,211,238,.09),transparent 60%),var(--bg);background-attachment:fixed}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes shine{to{background-position:200% center}}
+@keyframes sweep{0%{background-position:0 0}100%{background-position:200% 0}}
+header{animation:riseIn .6s cubic-bezier(.2,.7,.2,1) both}
+.kpi,.card{animation:riseIn .65s cubic-bezier(.2,.7,.2,1) both;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.kpis>*:nth-child(1){animation-delay:.05s}.kpis>*:nth-child(2){animation-delay:.1s}.kpis>*:nth-child(3){animation-delay:.15s}
+.kpis>*:nth-child(4){animation-delay:.2s}.kpis>*:nth-child(5){animation-delay:.25s}.kpis>*:nth-child(6){animation-delay:.3s}
+.grid>*:nth-child(1){animation-delay:.2s}.grid>*:nth-child(2){animation-delay:.28s}.grid>*:nth-child(3){animation-delay:.36s}
+.grid>*:nth-child(4){animation-delay:.44s}.grid>*:nth-child(5){animation-delay:.52s}.grid>*:nth-child(n+6){animation-delay:.6s}
+.kpi:hover,.card:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+h1{background:linear-gradient(90deg,#818cf8,#22d3ee,#818cf8);background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:shine 7s linear infinite}
+button{transition:transform .2s ease,border-color .2s ease}button:hover{transform:translateY(-2px)}
+:root[data-theme=dark] .kpi.hi{background:linear-gradient(135deg,#fb7185,#f472b6);border-color:transparent;color:#2a0a14}:root[data-theme=dark] .kpi.hi .l,:root[data-theme=dark] .kpi.hi .s{color:#4a1424}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -172,7 +189,7 @@ $('reset').onclick=()=>{['fP','fD','fM','fC'].forEach(id=>$(id).value='All');ren
 $('refresh').onclick=load;$('upbtn').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
   rd.onload=()=>{clearInterval(timer);ingest(rd.result);setStatus(true,'Showing file: '+f.name)};rd.readAsText(f)};
-$('theme').onclick=()=>{const d=document.documentElement,dark=css('--bg')==='#0e1a15';d.setAttribute('data-theme',dark?'light':'dark');if(rows.length)render()};
+$('theme').onclick=()=>{const d=document.documentElement,dark=css('--bg')==='#0b0c1c';d.setAttribute('data-theme',dark?'light':'dark');if(rows.length)render()};
 load();timer=setInterval(load,EVERY);
 </script>
 </body>
